@@ -1,559 +1,230 @@
--- ======================================================
---  TOKEN MULTIPLIER GUI (VISUAL ONLY - LOCAL PLAYER)
---  ✨ POLISHED & MODERNIZED VERSION ✨
--- ======================================================
-
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local lp = Players.LocalPlayer
+local pg = lp:WaitForChild("PlayerGui")
+local tradeGui1 = pg:WaitForChild("TradeRequest")
+local main1 = tradeGui1:WaitForChild("Main")
+local currency1 = main1:WaitForChild("Currency")
+local coins1 = currency1:WaitForChild("Coins")
+local amountLabel1 = coins1:WaitForChild("Amount")
 
-local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-
--- Get ClientGlobals module
-local ClientGlobals = require(ReplicatedStorage.Client.Modules.ClientGlobals)
-local PlayerData = ClientGlobals.PlayerData
-
--- Store token values
-local realTokens = 0
-local displayTokens = 0
-
-print("[TOKEN MULTIPLIER] Starting polished visual multiplier...")
-
--- Function to format numbers with commas
-local function formatCommas(num)
-    local formatted = tostring(math.floor(num))
-    while true do  
-        formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", '%1,%2')
-        if k == 0 then break end
-    end
-    return formatted
-end
-
--- Track the real token value from server
-PlayerData:Observe({"TradeTokens"}, function(tokens)
-    realTokens = tokens or 0
-    if displayTokens == 0 then
-        displayTokens = realTokens
-    end
-    print(string.format("[TOKEN MULTIPLIER] Current tokens: %d", realTokens))
+local amountLabel2
+pcall(function()
+    local tradeGui2 = pg:WaitForChild("Trade")
+    local main2 = tradeGui2:WaitForChild("Main")
+    local currency2 = main2:WaitForChild("Currency")
+    local coins2 = currency2:WaitForChild("Coins")
+    amountLabel2 = coins2:WaitForChild("Amount")
 end)
 
--- ======================================================
--- CREATE POLISHED GUI
--- ======================================================
-local function createGUI()
-    local ScreenGui = Instance.new("ScreenGui")
-    ScreenGui.Name = "TokenMultiplierGUI"
-    ScreenGui.ResetOnSpawn = false
-    ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    ScreenGui.Parent = PlayerGui
-    
-    -- Main Frame (Draggable + Premium Shadow Effect)
-    local MainFrame = Instance.new("Frame")
-    MainFrame.Name = "MainFrame"
-    MainFrame.Size = UDim2.new(0, 400, 0, 370)
-    MainFrame.Position = UDim2.new(0.5, -200, 0.5, -185)
-    MainFrame.BackgroundColor3 = Color3.fromRGB(16, 16, 26)
-    MainFrame.BorderSizePixel = 0
-    MainFrame.Active = true
-    MainFrame.Draggable = true
-    MainFrame.Parent = ScreenGui
-    
-    local MainCorner = Instance.new("UICorner")
-    MainCorner.CornerRadius = UDim.new(0, 18)
-    MainCorner.Parent = MainFrame
-    
-    -- Subtle outer glow/stroke
-    local MainStroke = Instance.new("UIStroke")
-    MainStroke.Color = Color3.fromRGB(80, 200, 255)
-    MainStroke.Thickness = 2
-    MainStroke.Transparency = 0.4
-    MainStroke.Parent = MainFrame
-    
-    -- Background gradient (deeper & more premium)
-    local Gradient = Instance.new("UIGradient")
-    Gradient.Color = ColorSequence.new{
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 22, 34)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 22))
-    }
-    Gradient.Rotation = 135
-    Gradient.Parent = MainFrame
-    
-    -- Top Bar (vibrant accent)
-    local TopBar = Instance.new("Frame")
-    TopBar.Size = UDim2.new(1, 0, 0, 56)
-    TopBar.BackgroundColor3 = Color3.fromRGB(0, 162, 255)
-    TopBar.BorderSizePixel = 0
-    TopBar.Parent = MainFrame
-    
-    local TopBarCorner = Instance.new("UICorner")
-    TopBarCorner.CornerRadius = UDim.new(0, 18)
-    TopBarCorner.Parent = TopBar
-    
-    -- Top bar bottom fill for seamless look
-    local TopBarBottom = Instance.new("Frame")
-    TopBarBottom.Size = UDim2.new(1, 0, 0, 16)
-    TopBarBottom.Position = UDim2.new(0, 0, 1, -16)
-    TopBarBottom.BackgroundColor3 = Color3.fromRGB(0, 162, 255)
-    TopBarBottom.BorderSizePixel = 0
-    TopBarBottom.Parent = TopBar
-    
-    -- Icon with subtle pulse
-    local Icon = Instance.new("TextLabel")
-    Icon.Size = UDim2.new(0, 46, 0, 46)
-    Icon.Position = UDim2.new(0, 14, 0.5, -23)
-    Icon.BackgroundTransparency = 1
-    Icon.Text = "💎"
-    Icon.TextSize = 32
-    Icon.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Icon.Font = Enum.Font.GothamBold
-    Icon.Parent = TopBar
-    
-    -- Title (bold + stroke)
-    local Title = Instance.new("TextLabel")
-    Title.Size = UDim2.new(1, -130, 1, 0)
-    Title.Position = UDim2.new(0, 68, 0, 0)
-    Title.BackgroundTransparency = 1
-    Title.Text = "TOKEN MULTIPLIER"
-    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Title.TextSize = 22
-    Title.Font = Enum.Font.GothamBlack
-    Title.TextXAlignment = Enum.TextXAlignment.Left
-    Title.TextStrokeTransparency = 0.75
-    Title.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-    Title.Parent = TopBar
-    
-    -- Close Button (modern red with hover glow)
-    local CloseButton = Instance.new("TextButton")
-    CloseButton.Size = UDim2.new(0, 44, 0, 44)
-    CloseButton.Position = UDim2.new(1, -54, 0, 6)
-    CloseButton.BackgroundColor3 = Color3.fromRGB(255, 65, 65)
-    CloseButton.BorderSizePixel = 0
-    CloseButton.Text = "✕"
-    CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-    CloseButton.TextSize = 22
-    CloseButton.Font = Enum.Font.GothamBold
-    CloseButton.Parent = TopBar
-    
-    local CloseCorner = Instance.new("UICorner")
-    CloseCorner.CornerRadius = UDim.new(0, 10)
-    CloseCorner.Parent = CloseButton
-    
-    local CloseStroke = Instance.new("UIStroke")
-    CloseStroke.Color = Color3.fromRGB(255, 255, 255)
-    CloseStroke.Thickness = 2
-    CloseStroke.Transparency = 0.6
-    CloseStroke.Parent = CloseButton
-    
-    -- Hover effects for close
-    CloseButton.MouseEnter:Connect(function()
-        TweenService:Create(CloseButton, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            BackgroundColor3 = Color3.fromRGB(255, 90, 90),
-            Size = UDim2.new(0, 46, 0, 46)
-        }):Play()
-    end)
-    CloseButton.MouseLeave:Connect(function()
-        TweenService:Create(CloseButton, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            BackgroundColor3 = Color3.fromRGB(255, 65, 65),
-            Size = UDim2.new(0, 44, 0, 44)
-        }):Play()
-    end)
-    
-    CloseButton.MouseButton1Click:Connect(function()
-        ScreenGui:Destroy()
-    end)
-    
-    -- Content Container
-    local Content = Instance.new("Frame")
-    Content.Size = UDim2.new(1, -40, 1, -76)
-    Content.Position = UDim2.new(0, 20, 0, 66)
-    Content.BackgroundTransparency = 1
-    Content.Parent = MainFrame
-    
-    -- Current Tokens Display Panel (elevated card look)
-    local TokenPanel = Instance.new("Frame")
-    TokenPanel.Size = UDim2.new(1, 0, 0, 82)
-    TokenPanel.BackgroundColor3 = Color3.fromRGB(28, 28, 42)
-    TokenPanel.BorderSizePixel = 0
-    TokenPanel.Parent = Content
-    
-    local TokenCorner = Instance.new("UICorner")
-    TokenCorner.CornerRadius = UDim.new(0, 14)
-    TokenCorner.Parent = TokenPanel
-    
-    local TokenStroke = Instance.new("UIStroke")
-    TokenStroke.Color = Color3.fromRGB(80, 255, 140)
-    TokenStroke.Thickness = 1.5
-    TokenStroke.Transparency = 0.3
-    TokenStroke.Parent = TokenPanel
-    
-    local TokenLabel = Instance.new("TextLabel")
-    TokenLabel.Size = UDim2.new(1, -20, 0, 24)
-    TokenLabel.Position = UDim2.new(0, 14, 0, 10)
-    TokenLabel.BackgroundTransparency = 1
-    TokenLabel.Text = "CURRENT TOKENS"
-    TokenLabel.TextColor3 = Color3.fromRGB(170, 170, 190)
-    TokenLabel.TextSize = 13
-    TokenLabel.Font = Enum.Font.GothamMedium
-    TokenLabel.TextXAlignment = Enum.TextXAlignment.Left
-    TokenLabel.Parent = TokenPanel
-    
-    local TokenValue = Instance.new("TextLabel")
-    TokenValue.Name = "TokenValue"
-    TokenValue.Size = UDim2.new(1, -20, 0, 38)
-    TokenValue.Position = UDim2.new(0, 14, 0, 36)
-    TokenValue.BackgroundTransparency = 1
-    TokenValue.Text = "0"
-    TokenValue.TextColor3 = Color3.fromRGB(80, 255, 140)
-    TokenValue.TextSize = 32
-    TokenValue.Font = Enum.Font.GothamBlack
-    TokenValue.TextXAlignment = Enum.TextXAlignment.Left
-    TokenValue.TextStrokeTransparency = 0.65
-    TokenValue.TextStrokeColor3 = Color3.fromRGB(0, 40, 20)
-    TokenValue.Parent = TokenPanel
-    
-    -- Status Label (sleek & centered)
-    local StatusLabel = Instance.new("TextLabel")
-    StatusLabel.Name = "StatusLabel"
-    StatusLabel.Size = UDim2.new(1, 0, 0, 26)
-    StatusLabel.Position = UDim2.new(0, 0, 0, 92)
-    StatusLabel.BackgroundTransparency = 1
-    StatusLabel.Text = "Select a multiplier below"
-    StatusLabel.TextColor3 = Color3.fromRGB(200, 220, 255)
-    StatusLabel.TextSize = 13
-    StatusLabel.Font = Enum.Font.GothamMedium
-    StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-    StatusLabel.Parent = Content
-    
-    -- Buttons Container
-    local ButtonContainer = Instance.new("Frame")
-    ButtonContainer.Size = UDim2.new(1, 0, 0, 148)
-    ButtonContainer.Position = UDim2.new(0, 0, 0, 124)
-    ButtonContainer.BackgroundTransparency = 1
-    ButtonContainer.Parent = Content
-    
-    local GridLayout = Instance.new("UIGridLayout")
-    GridLayout.CellSize = UDim2.new(0.48, 0, 0, 68)
-    GridLayout.CellPadding = UDim2.new(0.035, 0, 0, 12)
-    GridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    GridLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-    GridLayout.Parent = ButtonContainer
-    
-    -- Multiplier configurations (brighter, more vibrant)
-    local multipliers = {
-        {mult = 2,  time = 5,  color = Color3.fromRGB(80, 200, 255)},
-        {mult = 4,  time = 20, color = Color3.fromRGB(0, 230, 255)},
-        {mult = 10, time = 60, color = Color3.fromRGB(160, 100, 255)},
-        {mult = 100,time = 300,color = Color3.fromRGB(255, 80, 180)}
-    }
-    
-    local cooldowns = {}
-    local isProcessing = false
-    
-    -- Status messages (more dynamic & professional)
-    local statusMessages = {
-        "Connecting to token stream...",
-        "Applying visual multiplier...",
-        "Synchronizing display...",
-        "Boosting token counter...",
-        "Finalizing visual effect..."
-    }
-    
-    local function animateStatus(duration)
-        local startTime = tick()
-        local idx = 1
-        task.spawn(function()
-            while tick() - startTime < duration do
-                StatusLabel.Text = statusMessages[idx]
-                idx = (idx % #statusMessages) + 1
-                task.wait(duration / (#statusMessages * 1.3))
-            end
-            StatusLabel.Text = "Select a multiplier below"
-        end)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TokenDuperGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = pg
+
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 280, 0, 130)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.BackgroundColor3 = Color3.fromRGB(18, 22, 40)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 14)
+corner.Parent = frame
+
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 2
+stroke.Transparency = 0.2
+stroke.Parent = frame
+
+local gradient = Instance.new("UIGradient")
+gradient.Rotation = 45
+gradient.Color = ColorSequence.new(
+    Color3.fromRGB(35, 40, 75),
+    Color3.fromRGB(10, 12, 30)
+)
+gradient.Parent = frame
+
+local bigTitle = Instance.new("TextLabel")
+bigTitle.Size = UDim2.new(1, -20, 0, 32)
+bigTitle.Position = UDim2.new(0, 10, 0, 10)
+bigTitle.BackgroundTransparency = 1
+bigTitle.Font = Enum.Font.GothamBold
+bigTitle.TextSize = 20
+bigTitle.Text = "Blade Ball - Token Duper"
+bigTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+bigTitle.TextXAlignment = Enum.TextXAlignment.Center
+bigTitle.Parent = frame
+
+local smallTitle = Instance.new("TextLabel")
+smallTitle.Size = UDim2.new(1, -20, 0, 18)
+smallTitle.Position = UDim2.new(0, 10, 0, 44)
+smallTitle.BackgroundTransparency = 1
+smallTitle.Font = Enum.Font.GothamSemibold
+smallTitle.TextSize = 12
+smallTitle.Text = "Made by MozilOnTop"
+smallTitle.TextColor3 = Color3.fromRGB(160, 170, 200)
+smallTitle.TextXAlignment = Enum.TextXAlignment.Center
+smallTitle.Parent = frame
+
+local dupeBtn = Instance.new("TextButton")
+dupeBtn.Size = UDim2.new(0, 210, 0, 36)
+dupeBtn.Position = UDim2.new(0.5, -105, 1, -50)
+dupeBtn.BackgroundColor3 = Color3.fromRGB(35, 180, 120)
+dupeBtn.AutoButtonColor = true
+dupeBtn.Font = Enum.Font.GothamBold
+dupeBtn.TextSize = 16
+dupeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+dupeBtn.Text = "Start / Resume"
+dupeBtn.Parent = frame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = dupeBtn
+
+do
+    local dragging, dragStart, startPos
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
     end
-    
-    -- Format time (cleaner)
-    local function formatTime(seconds)
-        if seconds >= 60 then
-            return string.format("%dm %ds", math.floor(seconds / 60), seconds % 60)
-        else
-            return string.format("%ds", seconds)
-        end
-    end
-    
-    -- Create multiplier button (enhanced design)
-    local function createButton(config)
-        local Button = Instance.new("TextButton")
-        Button.BackgroundColor3 = config.color
-        Button.BorderSizePixel = 0
-        Button.AutoButtonColor = false
-        Button.Text = ""
-        Button.Parent = ButtonContainer
-        
-        local BtnCorner = Instance.new("UICorner")
-        BtnCorner.CornerRadius = UDim.new(0, 14)
-        BtnCorner.Parent = Button
-        
-        -- Neon border glow
-        local UIStroke = Instance.new("UIStroke")
-        UIStroke.Color = Color3.fromRGB(255, 255, 255)
-        UIStroke.Thickness = 2.5
-        UIStroke.Transparency = 0.25
-        UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        UIStroke.Parent = Button
-        
-        -- Premium vertical gradient overlay
-        local BtnGradient = Instance.new("UIGradient")
-        BtnGradient.Color = ColorSequence.new{
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(1.4, 1.4, 1.4)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(0.95, 0.95, 0.95))
-        }
-        BtnGradient.Rotation = 90
-        BtnGradient.Parent = Button
-        
-        -- Text container
-        local TextContainer = Instance.new("Frame")
-        TextContainer.Size = UDim2.new(1, 0, 1, 0)
-        TextContainer.BackgroundTransparency = 1
-        TextContainer.Parent = Button
-        
-        local MultText = Instance.new("TextLabel")
-        MultText.Size = UDim2.new(1, 0, 0, 38)
-        MultText.Position = UDim2.new(0, 0, 0, 6)
-        MultText.BackgroundTransparency = 1
-        MultText.Text = config.mult .. "x"
-        MultText.TextColor3 = Color3.fromRGB(255, 255, 255)
-        MultText.TextSize = 30
-        MultText.Font = Enum.Font.GothamBlack
-        MultText.TextStrokeTransparency = 0.4
-        MultText.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-        MultText.Parent = TextContainer
-        
-        local TimeText = Instance.new("TextLabel")
-        TimeText.Size = UDim2.new(1, 0, 0, 18)
-        TimeText.Position = UDim2.new(0, 0, 1, -24)
-        TimeText.BackgroundTransparency = 1
-        TimeText.Text = formatTime(config.time)
-        TimeText.TextColor3 = Color3.fromRGB(220, 220, 255)
-        TimeText.TextSize = 14
-        TimeText.Font = Enum.Font.GothamMedium
-        TimeText.TextStrokeTransparency = 0.7
-        TimeText.Parent = TextContainer
-        
-        -- Hover animation (scale + glow)
-        Button.MouseEnter:Connect(function()
-            TweenService:Create(Button, TweenInfo.new(0.18, Enum.EasingStyle.Quint), {
-                Size = UDim2.new(0.52, 0, 0, 73)
-            }):Play()
-            TweenService:Create(UIStroke, TweenInfo.new(0.18), {
-                Thickness = 4,
-                Transparency = 0
-            }):Play()
-            TweenService:Create(BtnGradient, TweenInfo.new(0.18), {
-                Rotation = 35
-            }):Play()
-        end)
-        
-        Button.MouseLeave:Connect(function()
-            TweenService:Create(Button, TweenInfo.new(0.18, Enum.EasingStyle.Quint), {
-                Size = UDim2.new(0.48, 0, 0, 68)
-            }):Play()
-            TweenService:Create(UIStroke, TweenInfo.new(0.18), {
-                Thickness = 2.5,
-                Transparency = 0.25
-            }):Play()
-            TweenService:Create(BtnGradient, TweenInfo.new(0.18), {
-                Rotation = 90
-            }):Play()
-        end)
-        
-        -- Cooldown overlay (smooth shrink + text)
-        local Cooldown = Instance.new("Frame")
-        Cooldown.Size = UDim2.new(1, 0, 1, 0)
-        Cooldown.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        Cooldown.BackgroundTransparency = 0.55
-        Cooldown.BorderSizePixel = 0
-        Cooldown.Visible = false
-        Cooldown.ZIndex = 2
-        Cooldown.Parent = Button
-        
-        local CooldownCorner = Instance.new("UICorner")
-        CooldownCorner.CornerRadius = UDim.new(0, 14)
-        CooldownCorner.Parent = Cooldown
-        
-        local CooldownText = Instance.new("TextLabel")
-        CooldownText.Size = UDim2.new(1, 0, 1, 0)
-        CooldownText.BackgroundTransparency = 1
-        CooldownText.Text = "0s"
-        CooldownText.TextColor3 = Color3.fromRGB(255, 255, 255)
-        CooldownText.TextSize = 16
-        CooldownText.Font = Enum.Font.GothamBold
-        CooldownText.ZIndex = 3
-        CooldownText.Parent = Cooldown
-        
-        -- Button logic
-        Button.MouseButton1Click:Connect(function()
-            if isProcessing then
-                StatusLabel.Text = "⏳ Please wait..."
-                return
-            end
-            
-            if cooldowns[config.mult] and cooldowns[config.mult] > tick() then
-                local remaining = math.ceil(cooldowns[config.mult] - tick())
-                StatusLabel.Text = "⏳ Cooldown: " .. formatTime(remaining)
-                return
-            end
-            
-            isProcessing = true
-            StatusLabel.Text = "⚡ Initializing " .. config.mult .. "x..."
-            
-            -- Disable buttons
-            for _, btn in pairs(ButtonContainer:GetChildren()) do
-                if btn:IsA("TextButton") then btn.Active = false end
-            end
-            
-            animateStatus(config.time)
-            
-            -- Smooth token animation
-            task.spawn(function()
-                local startTokens = displayTokens
-                local targetTokens = startTokens * config.mult
-                local duration = config.time
-                local startTime = tick()
-                
-                while tick() - startTime < duration do
-                    local progress = (tick() - startTime) / duration
-                    -- Quadratic ease-out for premium feel
-                    progress = 1 - (1 - progress) * (1 - progress)
-                    displayTokens = math.floor(startTokens + (targetTokens - startTokens) * progress)
-                    task.wait(0.016) -- \~60 FPS smoothness
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
                 end
-                
-                displayTokens = targetTokens
-                
-                StatusLabel.Text = "✅ " .. config.mult .. "x multiplier applied!"
-                
-                -- Cooldown
-                cooldowns[config.mult] = tick() + config.time
-                Cooldown.Visible = true
-                
-                task.spawn(function()
-                    while cooldowns[config.mult] > tick() do
-                        local remaining = math.ceil(cooldowns[config.mult] - tick())
-                        local progress = (cooldowns[config.mult] - tick()) / config.time
-                        CooldownText.Text = formatTime(remaining)
-                        Cooldown.Size = UDim2.new(progress, 0, 1, 0)
-                        task.wait(0.08)
-                    end
-                    Cooldown.Visible = false
-                end)
-                
-                task.wait(1.2)
-                for _, btn in pairs(ButtonContainer:GetChildren()) do
-                    if btn:IsA("TextButton") then btn.Active = true end
-                end
-                isProcessing = false
-                StatusLabel.Text = "Select a multiplier below"
             end)
-        end)
-    end
-    
-    -- Create buttons
-    for _, config in ipairs(multipliers) do
-        createButton(config)
-    end
-    
-    -- Live token display (smooth)
-    task.spawn(function()
-        while ScreenGui.Parent do
-            TokenValue.Text = formatCommas(displayTokens)
-            task.wait(0.08)
-        end
-    end)
-    
-    -- Disclaimer (professional touch)
-    local Disclaimer = Instance.new("TextLabel")
-    Disclaimer.Size = UDim2.new(1, 0, 0, 18)
-    Disclaimer.Position = UDim2.new(0, 0, 1, -22)
-    Disclaimer.BackgroundTransparency = 1
-    Disclaimer.Text = "VISUAL ONLY • No server changes • Client-side effect"
-    Disclaimer.TextColor3 = Color3.fromRGB(110, 120, 140)
-    Disclaimer.TextSize = 11
-    Disclaimer.Font = Enum.Font.Gotham
-    Disclaimer.TextXAlignment = Enum.TextXAlignment.Center
-    Disclaimer.Parent = Content
-    
-    -- Entrance animation (premium bounce)
-    MainFrame.Position = UDim2.new(0.5, -200, -0.6, 0)
-    TweenService:Create(MainFrame, TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-        Position = UDim2.new(0.5, -200, 0.5, -185)
-    }):Play()
-    
-    print("[TOKEN MULTIPLIER] ✅ Polished GUI Created!")
-end
-
--- ======================================================
--- OVERRIDE DISPLAYS (Visual Only)
--- ======================================================
-local function overrideDisplays()
-    -- HUD Display
-    task.spawn(function()
-        local HUD = PlayerGui:WaitForChild("HUD", 10)
-        if HUD then
-            local BottomLeft = HUD:FindFirstChild("BottomLeft")
-            if BottomLeft then
-                local TradeTokens = BottomLeft:FindFirstChild("TradeTokens")
-                if TradeTokens then
-                    local ValueLabel = TradeTokens:FindFirstChild("Value")
-                    if ValueLabel then
-                        RunService.RenderStepped:Connect(function()
-                            ValueLabel.Text = formatCommas(displayTokens)
-                        end)
-                        print("[TOKEN MULTIPLIER] ✅ HUD override active!")
-                    end
-                end
-            end
         end
     end)
 
-    -- Trade UI
-    task.spawn(function()
-        local Menus = PlayerGui:WaitForChild("Menus", 10)
-        if Menus then
-            local Trade = Menus:FindFirstChild("Trade")
-            if Trade then
-                local GiveOffer = Trade:FindFirstChild("GiveOffer")
-                if GiveOffer then
-                    local TokensInput = GiveOffer:FindFirstChild("TokensInput")
-                    if TokensInput then
-                        local TextBox = TokensInput:FindFirstChild("TextBox")
-                        if TextBox then
-                            RunService.RenderStepped:Connect(function()
-                                if not TextBox:IsFocused() then
-                                    TextBox.Text = formatCommas(displayTokens)
-                                end
-                            end)
-                            print("[TOKEN MULTIPLIER] ✅ Trade UI override active!")
-                        end
-                    end
-                end
-            end
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input)
         end
     end)
 end
 
--- ======================================================
--- MAIN EXECUTION
--- ======================================================
-task.wait(3)
+local TARGET = 1_000_000
+local STEP = 100
+local INTERVAL = 0.01
 
-print("╔════════════════════════════════════════╗")
-print("║     TOKEN MULTIPLIER - POLISHED UI     ║")
-print("╚════════════════════════════════════════╝")
+local running = false
+local finished = false
+local dupeThread
 
-createGUI()
-overrideDisplays()
+local function formatNumber(n)
+    n = math.floor(n)
+    local s = tostring(n)
+    while true do
+        local new, k = s:gsub("^(-?%d+)(%d%d%d)", "%1,%2")
+        s = new
+        if k == 0 then break end
+    end
+    return s
+end
 
-print("[TOKEN MULTIPLIER] All systems active! (Polished visual only)")
+local function getCurrentAmount()
+    local label = amountLabel1
+    local raw = tostring(label.Text or label.ContentText or "")
+    local digits = raw:gsub("[^%d]", "")
+    local num = tonumber(digits) or 0
+    return num
+end
+
+local function applyToLabel(label, formatted)
+    if not label then return end
+    local raw = tostring(label.Text or label.ContentText or "")
+    local newText
+    if raw:find("%d") then
+        newText = raw:gsub("%d[%d,%.]*", formatted, 1)
+    else
+        newText = formatted
+    end
+    label.Text = newText
+    pcall(function()
+        label.ContentText = newText
+    end)
+end
+
+local function setAmount(value)
+    local formatted = formatNumber(value)
+    applyToLabel(amountLabel1, formatted)
+    applyToLabel(amountLabel2, formatted)
+end
+
+local function updateButton()
+    if finished then
+        dupeBtn.Text = "Maxed: 1,000,000"
+        dupeBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+        dupeBtn.AutoButtonColor = false
+        dupeBtn.Active = false
+        return
+    end
+
+    dupeBtn.AutoButtonColor = true
+    dupeBtn.Active = true
+
+    if running then
+        dupeBtn.Text = "Stop Dupe"
+        dupeBtn.BackgroundColor3 = Color3.fromRGB(230, 70, 80)
+    else
+        dupeBtn.Text = "Start / Resume"
+        dupeBtn.BackgroundColor3 = Color3.fromRGB(35, 180, 120)
+    end
+end
+
+setAmount(getCurrentAmount())
+updateButton()
+
+local function dupeLoop()
+    while not finished do
+        if running then
+            local current = getCurrentAmount()
+            if current >= TARGET then
+                finished = true
+                setAmount(TARGET)
+                break
+            end
+
+            local nextVal = math.min(current + STEP, TARGET)
+            setAmount(nextVal)
+
+            if nextVal >= TARGET then
+                finished = true
+                break
+            end
+
+            task.wait(INTERVAL)
+        else
+            task.wait(0.05)
+        end
+    end
+    running = false
+    updateButton()
+end
+
+dupeBtn.MouseButton1Click:Connect(function()
+    if finished then return end
+    running = not running
+    updateButton()
+    if running and (not dupeThread or coroutine.status(dupeThread) == "dead") then
+        dupeThread = task.spawn(dupeLoop)
+    end
+end)
